@@ -78,6 +78,33 @@ function is_web_url(string $url): bool
     return is_string($host) && $host !== '';
 }
 
+/** Parámetros que solo sirven para saber de dónde llega la visita. */
+const TRACKING_PARAMS = '/^(utm_.+|fbclid|gclid|dclid|gbraid|wbraid|msclkid|yclid|igshid|mc_cid|mc_eid)$/i';
+
+/** Forma común de las variantes de una dirección: sin barra final ni parámetros de seguimiento. */
+function canonical_url(string $url): string
+{
+    if (!preg_match('~^(https?)://((?:[^/?#]*@)?)([^/?#]*)([^?#]*)(?:\\?([^#]*))?(#.+)?~isu', $url, $m)) {
+        return $url;
+    }
+    $params = array_filter(explode('&', $m[5] ?? ''), static function ($param) {
+        return $param !== '' && !preg_match(TRACKING_PARAMS, urldecode(explode('=', $param, 2)[0]));
+    });
+    return strtolower($m[1]) . '://' . $m[2] . mb_strtolower($m[3], 'UTF-8') . rtrim($m[4], '/')
+        . ($params ? '?' . implode('&', $params) : '') . ($m[6] ?? '');
+}
+
+/**
+ * Huella con la que se reconoce una misma dirección. Si cambian las reglas de canonical_url hay que subir
+ * la versión («v2»), siempre a un texto posterior: así refresh_url_hashes sabe cuáles son antiguas.
+ */
+const URL_HASH_VERSION = 'v2';
+
+function url_hash(string $url): string
+{
+    return URL_HASH_VERSION . substr(hash('sha256', canonical_url($url)), 0, 62);
+}
+
 /**
  * Valida un enlace. Devuelve [datos, null] o [null, mensaje de error].
  * $raw: url, title, description, tags (lista), is_public.

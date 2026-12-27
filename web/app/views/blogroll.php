@@ -27,7 +27,9 @@
       <li><?= view('bookmark-body', [
           'b' => $b,
           'tagUrl' => static fn($t) => url('/blogroll', ['tag' => $t]),
-          'extra' => '<a href="' . e(url('/u/' . $b['username'])) . '">@' . e($b['username']) . '</a>',
+          'extra' => $b['savers'] > 1
+              ? '<a href="' . e(url('/savers', ['url' => $b['url']])) . '">guardado por ' . e($b['savers']) . ' personas</a>'
+              : '<a href="' . e(url('/u/' . $b['username'])) . '">@' . e($b['username']) . '</a>',
       ]) ?></li>
 <?php endforeach ?>
     </ul>

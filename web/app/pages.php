@@ -180,9 +180,8 @@ function suggest_action(): void
 
 function savers_page(): void
 {
-    $user = require_user();
     $url = query('url');
-    page('savers', ['url' => $url, 'savers' => $url === '' ? [] : savers_of($user['id'], $url)], [
+    page('savers', ['url' => $url, 'savers' => $url === '' ? [] : savers_of($url)], [
         'title' => 'Quién guarda este enlace — Blogroll',
         'description' => 'Las personas que guardan este enlace en público.',
         'noindex' => true,

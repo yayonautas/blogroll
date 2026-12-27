@@ -40,7 +40,7 @@ CREATE TABLE {bookmarks} (
   id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id        BIGINT UNSIGNED NOT NULL,
   url            VARCHAR(2048) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  -- SHA-256 de url: una dirección entera no cabe en un índice.
+  -- Huella de la dirección (url_hash en lib.php): la misma para sus variantes.
   url_hash       CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   title          VARCHAR(300) NOT NULL,
   description    TEXT NOT NULL,

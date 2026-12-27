@@ -39,6 +39,23 @@ foreach (['javascript:alert(1)', 'data:text/html,x', 'https://', 'https:///x', "
 }
 same('ejemplo.com', host_of('https://www.ejemplo.com/a'), 'servidor sin www');
 
+// Variantes de una dirección
+foreach ([
+    ['https://e.com/a', 'https://e.com/a/'], ['https://e.com', 'https://E.com/'],
+    ['https://e.com/a', 'https://e.com/a/?utm_source=x&utm_medium=y'], ['https://e.com/a?id=1', 'https://e.com/a/?utm_source=x&id=1&fbclid=z'],
+    ['https://e.com/a#b', 'https://e.com/a/?UTM_Campaign=x#b'], ['https://e.com/a', 'https://e.com/a?#'],
+] as [$one, $other]) {
+    same(url_hash($one), url_hash($other), "misma dirección: $one y $other");
+}
+foreach ([
+    ['https://e.com/a', 'https://e.com/A'], ['https://e.com/a', 'https://e.com/a?id=1'], ['https://e.com/a?id=1', 'https://e.com/a?id=2'],
+    ['https://e.com/a', 'https://e.com/a#b'], ['https://e.com/a', 'https://e.com/a/b'], ['https://e.com/a', 'https://e.com/a?utm=1'],
+    ['https://e.com/a', 'https://otra.com/a'], ['https://e.com/?u=/a/', 'https://e.com/?u=/a'],
+] as [$one, $other]) {
+    same(false, url_hash($one) === url_hash($other), "direcciones distintas: $one y $other");
+}
+same([64, 'https://e.com/ñ?q=a+b'], [strlen(url_hash('https://e.com')), canonical_url('https://e.com/ñ/?q=a+b&gclid=1')], 'conserva el resto');
+
 // Vuelta tras entrar
 same('/add?url=https%3A%2F%2Fa.com', safe_path('/add?url=https%3A%2F%2Fa.com'), 'ruta propia');
 foreach (['//malo.com', '/\\malo.com', 'https://malo.com', "/a\nb", '', "/\t/malo.com"] as $bad) {

@@ -11,7 +11,7 @@
   </p>
 <?php endif ?>
 <?php if (!$savers): ?>
-  <p class="empty">Nadie más ha guardado este enlace en público todavía.</p>
+  <p class="empty">Nadie guarda este enlace en público.</p>
 <?php else: ?>
   <ul class="items">
 <?php foreach ($savers as $s): ?>
@@ -31,5 +31,5 @@
 <?php endforeach ?>
   </ul>
 <?php endif ?>
-  <p class="gap"><a href="<?= e(url('/links')) ?>">Volver a mis enlaces</a></p>
+  <p class="gap"><a href="<?= e(url('/blogroll')) ?>">Ir al blogroll</a></p>
 </div>

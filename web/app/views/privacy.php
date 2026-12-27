@@ -42,8 +42,8 @@
       Tus enlaces son privados salvo que los marques como públicos. Los enlaces públicos se ven, junto con tu
       nombre público y tu nombre para mostrar, en tu página <code>/u/tu-nombre</code>. También aparecen, con tu
       nombre público, en el <a href="<?= e(url('/blogroll')) ?>">blogroll</a>, que reúne los enlaces públicos de todas
-      las personas. Ambas páginas las puede visitar cualquiera y las pueden encontrar los buscadores. Además, quien haya guardado la misma dirección ve que tú también la guardas
-      en público, con las etiquetas y la nota que le pusiste. Puedes volver a hacer privado un enlace en cualquier momento.
+      las personas. Ambas páginas las puede visitar cualquiera y las pueden encontrar los buscadores. Además, cualquiera puede ver quiénes guardan
+      en público una misma dirección, con las etiquetas y la nota que le puso cada persona. Puedes volver a hacer privado un enlace en cualquier momento.
     </p>
   </section>
 

@@ -21,6 +21,7 @@ function db(): PDO
             ]
         );
         $pdo->exec("SET time_zone = '+00:00'");
+        refresh_url_hashes();
     }
     return $pdo;
 }
@@ -36,6 +37,19 @@ function run(string $sql, array $params = []): PDOStatement
     $statement = db()->prepare(with_prefix($sql, config('db')['prefix'] ?? ''));
     $statement->execute($params);
     return $statement;
+}
+
+/** Recalcula las huellas de versiones anteriores. Si no hay ninguna, es una consulta al índice. */
+function refresh_url_hashes(): void
+{
+    $old = 'SELECT id, url FROM {bookmarks} WHERE url_hash < ? LIMIT 500';
+    while ($rows = run($old, [URL_HASH_VERSION])->fetchAll()) {
+        in_transaction(static function () use ($rows) {
+            foreach ($rows as $row) {
+                run('UPDATE {bookmarks} SET url_hash = ? WHERE id = ? AND url = ?', [url_hash($row['url']), $row['id'], $row['url']]);
+            }
+        });
+    }
 }
 
 function marks(array $values): string
@@ -252,7 +266,7 @@ function insert_bookmark(int $userId, array $b): void
         'INSERT INTO {bookmarks} (user_id, url, url_hash, title, description, is_public, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [
-            $userId, $b['url'], hash('sha256', $b['url']), $b['title'], $b['description'],
+            $userId, $b['url'], url_hash($b['url']), $b['title'], $b['description'],
             (int) $b['is_public'], $b['created_at'] ?? $now, $now,
         ]
     );
@@ -280,7 +294,7 @@ function update_bookmark(int $userId, int $id, array $b): bool
             'UPDATE {bookmarks} SET url = ?, url_hash = ?, title = ?, description = ?, is_public = ?,
              suggested_tags = ?, updated_at = ? WHERE id = ?',
             [
-                $b['url'], hash('sha256', $b['url']), $b['title'], $b['description'], (int) $b['is_public'],
+                $b['url'], url_hash($b['url']), $b['title'], $b['description'], (int) $b['is_public'],
                 $same ? $old['suggested_tags'] : null, utc_now(), $id,
             ]
         );
@@ -303,11 +317,11 @@ function delete_bookmark(int $userId, int $id): void
     run('DELETE FROM {bookmarks} WHERE id = ? AND user_id = ?', [$id, $userId]);
 }
 
-/** Guarda enlaces importados, menos las direcciones que ya tiene. */
+/** Guarda enlaces importados, menos las direcciones que ya tiene tal cual. */
 function import_bookmarks(int $userId, array $items): array
 {
-    $known = array_flip(run('SELECT url_hash FROM {bookmarks} WHERE user_id = ?', [$userId])->fetchAll(PDO::FETCH_COLUMN));
-    $fresh = array_filter($items, static fn($b) => !isset($known[hash('sha256', $b['url'])]));
+    $known = array_flip(run('SELECT url FROM {bookmarks} WHERE user_id = ?', [$userId])->fetchAll(PDO::FETCH_COLUMN));
+    $fresh = array_filter($items, static fn($b) => !isset($known[$b['url']]));
     $saved = 0;
     $failed = false;
     foreach (array_chunk($fresh, 200) as $batch) {
@@ -363,23 +377,64 @@ function public_bookmarks(int $ownerId, string $tag): array
     )->fetchAll());
 }
 
-/** Enlaces públicos de todas las personas, con quién guarda cada uno. */
+/**
+ * Enlaces públicos de todas las personas, cada dirección una sola vez. El título y la nota son de quien
+ * la guardó primero; las etiquetas, de todas; la fecha, la de la última vez que alguien la guardó.
+ */
 function everyones_bookmarks(string $q, string $tag, int $limit, int $offset): array
 {
-    [$sql, $params] = links_filter($q, $tag === '' ? [] : [$tag]);
-    return with_tags(run(
-        "SELECT b.id, b.url, b.title, b.description, b.created_at, u.username
-         FROM {bookmarks} b JOIN {users} u ON u.id = b.user_id
-         WHERE b.is_public = 1 $sql ORDER BY b.created_at DESC, b.id DESC LIMIT $limit OFFSET $offset",
+    $where = '';
+    $params = [];
+    // Basta con que cumpla la búsqueda o lleve la etiqueta lo que guardó una de las personas.
+    foreach ([links_filter($q, []), links_filter('', $tag === '' ? [] : [$tag])] as [$filter, $values]) {
+        if ($filter !== '') {
+            $where .= " AND p.url_hash IN (SELECT b.url_hash FROM {bookmarks} b WHERE b.is_public = 1$filter)";
+            $params = array_merge($params, $values);
+        }
+    }
+    $links = run(
+        "SELECT p.url_hash, COUNT(DISTINCT p.user_id) AS savers, MAX(p.created_at) AS latest
+         FROM {bookmarks} p WHERE p.is_public = 1$where
+         GROUP BY p.url_hash ORDER BY latest DESC, p.url_hash LIMIT $limit OFFSET $offset",
         $params
+    )->fetchAll();
+    if (!$links) {
+        return [];
+    }
+
+    $hashes = array_column($links, 'url_hash');
+    $rows = with_tags(run(
+        'SELECT b.id, b.url, b.url_hash, b.title, b.description, u.username
+         FROM {bookmarks} b JOIN {users} u ON u.id = b.user_id
+         WHERE b.is_public = 1 AND b.url_hash IN (' . marks($hashes) . ') ORDER BY b.created_at, b.id',
+        $hashes
     )->fetchAll());
+    $first = [];
+    $tags = [];
+    foreach ($rows as $row) {
+        $first += [$row['url_hash'] => $row];
+        $tags[$row['url_hash']] = array_merge($tags[$row['url_hash']] ?? [], $row['tags']);
+    }
+    $result = [];
+    foreach ($links as $link) {
+        $hash = $link['url_hash'];
+        // Entre las dos consultas alguien puede haberlo borrado.
+        if (isset($first[$hash])) {
+            $result[] = [
+                'tags' => array_slice(unique_strings($tags[$hash]), 0, MAX_TAGS),
+                'created_at' => $link['latest'],
+                'savers' => (int) $link['savers'],
+            ] + $first[$hash];
+        }
+    }
+    return $result;
 }
 
-/** Todas las etiquetas de los enlaces públicos, de más a menos usadas. */
+/** Todas las etiquetas públicas y en cuántas direcciones distintas aparece cada una. */
 function everyones_tag_counts(): array
 {
     return run(
-        'SELECT t.tag, COUNT(*) AS total FROM {bookmarks} b JOIN {bookmark_tags} t ON t.bookmark_id = b.id
+        'SELECT t.tag, COUNT(DISTINCT b.url_hash) AS total FROM {bookmarks} b JOIN {bookmark_tags} t ON t.bookmark_id = b.id
          WHERE b.is_public = 1 GROUP BY t.tag ORDER BY total DESC, t.tag ASC'
     )->fetchAll();
 }
@@ -398,14 +453,14 @@ function saver_counts(int $userId, array $hashes): array
     return $counts;
 }
 
-/** Las otras personas que guardan en público una dirección. */
-function savers_of(int $userId, string $url): array
+/** Las personas que guardan en público una dirección. */
+function savers_of(string $url): array
 {
     return with_tags(run(
         'SELECT b.id, u.username, u.display_name, b.description, b.created_at
          FROM {bookmarks} b JOIN {users} u ON u.id = b.user_id
-         WHERE b.url_hash = ? AND b.is_public = 1 AND b.user_id <> ?
+         WHERE b.url_hash = ? AND b.is_public = 1
          ORDER BY b.created_at DESC, b.id DESC LIMIT 200',
-        [hash('sha256', $url), $userId]
+        [url_hash($url)]
     )->fetchAll());
 }
