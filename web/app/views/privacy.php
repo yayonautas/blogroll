@@ -10,7 +10,7 @@
   <section>
     <h2>Quién es el responsable</h2>
     <p>
-      El responsable del tratamiento de tus datos es <?= e($legal['controller']) ?>.
+      El responsable del tratamiento de tus datos es <?= e($legal['controller'] ?: 'la persona titular de este sitio') ?>.
 <?php if ($legal['email'] !== ''): ?>
       Para cualquier consulta o petición sobre tus datos escribe a <a href="mailto:<?= e($legal['email']) ?>"><?= e($legal['email']) ?></a>.
 <?php endif ?>

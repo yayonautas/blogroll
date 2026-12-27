@@ -28,7 +28,8 @@ $in = [
     'base_url' => ($https ? 'https://' : 'http://') . clean_text($_SERVER['HTTP_HOST'] ?? 'localhost')
         . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/'),
     'host' => 'localhost', 'port' => '3306', 'name' => '', 'user' => '', 'password' => '', 'prefix' => 'blogroll_',
-    'client_id' => '', 'client_secret' => '', 'hosting' => '',
+    'client_id' => '', 'client_secret' => '',
+    'controller' => '', 'email' => '', 'hosting' => '',
 ];
 
 if ($step === 'installed') {
@@ -127,7 +128,15 @@ $field('prefix', 'Prefijo de las tablas', 'Distingue estas tablas de las de otra
         <h2>Sitio</h2>
 <?php
 $field('base_url', 'Dirección del sitio', 'Sin barra final. Usa la de https.');
-$field('hosting', 'Empresa de hosting', 'Opcional. Aparece en la página de privacidad.');
+?>
+      </section>
+      <section class="stack">
+        <h2>Privacidad</h2>
+        <p class="note">Estos datos se publican en la página de privacidad del sitio.</p>
+<?php
+$field('controller', 'Responsable de los datos', 'Tu nombre o el de tu empresa.');
+$field('email', 'Correo de contacto', 'Para consultas y peticiones sobre datos personales.');
+$field('hosting', 'Empresa de hosting', 'Opcional.');
 ?>
       </section>
       <section class="stack">

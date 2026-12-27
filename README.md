@@ -18,11 +18,12 @@ MySQL 5.7+ o MariaDB 10.3+ y HTTPS.
 4. **Protección.** Abre `https://tu-dominio.com/app/schema.sql`: debe dar error 403. Si no, el hosting
    ignora `.htaccess` y la aplicación no debe usarse ahí.
 5. **Instalador.** Abre `https://tu-dominio.com/install.php` nada más subir los archivos (hasta que lo completes,
-   cualquiera podría hacerlo por ti). Pide los datos de la base de datos y un prefijo, crea las tablas y escribe
+   cualquiera podría hacerlo por ti). Pide los datos de la base de datos, un prefijo y
+   los datos de contacto de la página de privacidad; crea las tablas y escribe
    `app/config.php`. Después queda bloqueado.
 
 El instalador solo crea tablas nuevas: si ya hay alguna con ese prefijo, se detiene sin cambiar nada. Los demás
-ajustes (responsable y correo de la página de privacidad, zona horaria, IA) se editan en `app/config.php`.
+ajustes (zona horaria, IA) se editan en `app/config.php`.
 
 Para mover una instalación, copia sus tablas y su `app/config.php` y corrige los datos de este; no uses el instalador.
 

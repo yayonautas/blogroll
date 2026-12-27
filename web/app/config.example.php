@@ -33,8 +33,8 @@ return [
 
     // Datos que muestra la página de privacidad.
     'legal' => [
-        'controller' => 'José Segura Martínez',
-        'email' => 'rpgd@pepesaura.es',
+        'controller' => '', // Persona o empresa responsable de los datos
+        'email' => '', // Correo para consultas y peticiones sobre datos
         'hosting' => '', // Nombre de tu empresa de hosting
         'updated' => '27 de diciembre de 2026',
     ],

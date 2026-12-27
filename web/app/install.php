@@ -31,6 +31,12 @@ function install_problem(array $in): ?string
     if (!preg_match('/^[a-z][a-z0-9_]{0,19}$/D', $in['prefix'])) {
         return 'El prefijo debe empezar por una letra y llevar solo minúsculas, números y guiones bajos (máximo 20).';
     }
+    if ($in['controller'] === '') {
+        return 'Escribe quién es responsable de los datos: tu nombre o el de tu empresa.';
+    }
+    if (!filter_var($in['email'], FILTER_VALIDATE_EMAIL)) {
+        return 'Escribe un correo de contacto válido para la página de privacidad.';
+    }
     if (($in['client_id'] === '') !== ($in['client_secret'] === '')) {
         return 'Rellena los dos datos de Google, o deja los dos vacíos y añádelos después.';
     }
@@ -104,7 +110,7 @@ function install_undo(PDO $pdo, array $created): void
 function install_config(string $template, array $in): string
 {
     $values = ['port' => (int) $in['port']];
-    foreach (['base_url', 'host', 'name', 'user', 'password', 'prefix', 'client_id', 'client_secret', 'hosting'] as $key) {
+    foreach (['base_url', 'host', 'name', 'user', 'password', 'prefix', 'client_id', 'client_secret', 'controller', 'email', 'hosting'] as $key) {
         $values[$key] = $in[$key];
     }
     foreach ($values as $key => $value) {
