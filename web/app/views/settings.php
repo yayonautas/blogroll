@@ -4,7 +4,8 @@
   <section>
     <h2>Tu página pública</h2>
     <p class="note">Tus enlaces públicos se ven en
-      <a class="mono" href="<?= e(url('/u/' . $user['username'])) ?>">/u/<?= e($user['username']) ?></a></p>
+      <a class="mono" href="<?= e(url('/u/' . $user['username'])) ?>">/u/<?= e($user['username']) ?></a>
+      y, junto a los de los demás, en el <a href="<?= e(url('/blogroll')) ?>">blogroll</a>.</p>
     <form method="post" class="stack">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="profile">

@@ -317,6 +317,26 @@ function profile_page(string $username): void
     ]);
 }
 
+/** Los enlaces públicos de todo el mundo. */
+function blogroll_page(): void
+{
+    $tag = mb_substr(query('tag'), 0, MAX_TAG_LENGTH, 'UTF-8');
+    $q = trim_text(query('q'));
+    $number = min(max(1, (int) query('pagina')), 100000);
+    $bookmarks = everyones_bookmarks($q, $tag, PAGE_SIZE + 1, ($number - 1) * PAGE_SIZE);
+    page('blogroll', [
+        'q' => $q,
+        'tag' => $tag,
+        'number' => $number,
+        'more' => count($bookmarks) > PAGE_SIZE,
+        'bookmarks' => array_slice($bookmarks, 0, PAGE_SIZE),
+        'tagCounts' => everyones_tag_counts(),
+    ], [
+        'title' => $tag === '' ? 'Enlaces de todos — Blogroll' : "Enlaces sobre $tag — Blogroll",
+        'description' => 'Los enlaces públicos que guardan y comparten todas las personas que usan Blogroll.',
+    ]);
+}
+
 function bookmarklet_page(): void
 {
     $target = json_encode(config('base_url') . '/add', JSON_UNESCAPED_SLASHES);

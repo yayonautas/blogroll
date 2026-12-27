@@ -163,11 +163,11 @@ function with_tags(array $rows): array
     return $rows;
 }
 
-/** Condición común de la lista y de sus etiquetas: [sql, parámetros]. */
-function my_links_filter(int $userId, string $q, array $tags): array
+/** Condición de búsqueda y etiquetas que se suma a otra: [sql, parámetros]. */
+function links_filter(string $q, array $tags): array
 {
-    $sql = 'b.user_id = ?';
-    $params = [$userId];
+    $sql = '';
+    $params = [];
     $term = clean_search($q);
     if ($term !== '') {
         $sql .= ' AND (b.title LIKE ? OR b.description LIKE ? OR b.url COLLATE utf8mb4_unicode_ci LIKE ?)';
@@ -178,6 +178,13 @@ function my_links_filter(int $userId, string $q, array $tags): array
         $params[] = $tag;
     }
     return [$sql, $params];
+}
+
+/** Condición común de mi lista y de sus etiquetas: [sql, parámetros]. */
+function my_links_filter(int $userId, string $q, array $tags): array
+{
+    [$sql, $params] = links_filter($q, $tags);
+    return ['b.user_id = ?' . $sql, array_merge([$userId], $params)];
 }
 
 function my_bookmarks(int $userId, string $q, array $tags, int $limit): array
@@ -354,6 +361,27 @@ function public_bookmarks(int $ownerId, string $tag): array
          WHERE b.user_id = ? AND b.is_public = 1 $sql ORDER BY b.created_at DESC, b.id DESC LIMIT 200",
         $params
     )->fetchAll());
+}
+
+/** Enlaces públicos de todas las personas, con quién guarda cada uno. */
+function everyones_bookmarks(string $q, string $tag, int $limit, int $offset): array
+{
+    [$sql, $params] = links_filter($q, $tag === '' ? [] : [$tag]);
+    return with_tags(run(
+        "SELECT b.id, b.url, b.title, b.description, b.created_at, u.username
+         FROM {bookmarks} b JOIN {users} u ON u.id = b.user_id
+         WHERE b.is_public = 1 $sql ORDER BY b.created_at DESC, b.id DESC LIMIT $limit OFFSET $offset",
+        $params
+    )->fetchAll());
+}
+
+/** Todas las etiquetas de los enlaces públicos, de más a menos usadas. */
+function everyones_tag_counts(): array
+{
+    return run(
+        'SELECT t.tag, COUNT(*) AS total FROM {bookmarks} b JOIN {bookmark_tags} t ON t.bookmark_id = b.id
+         WHERE b.is_public = 1 GROUP BY t.tag ORDER BY total DESC, t.tag ASC'
+    )->fetchAll();
 }
 
 /** Cuántas otras personas guardan en público cada dirección: [url_hash => total]. */

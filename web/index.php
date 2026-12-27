@@ -53,6 +53,7 @@ $routes = [
     'GET /settings' => 'settings_page',
     'POST /settings' => 'settings_page',
     'GET /settings/export' => 'export_action',
+    'GET /blogroll' => 'blogroll_page',
     'GET /bookmarklet' => 'bookmarklet_page',
     'GET /privacidad' => 'privacy_page',
 ];

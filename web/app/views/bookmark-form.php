@@ -25,7 +25,7 @@
     <div class="suggestions hint" aria-live="polite"></div>
 <?php endif ?>
   </div>
-  <label class="check"><input type="checkbox" name="is_public" value="1"<?= $values['is_public'] ? ' checked' : '' ?>> Mostrar en mi página pública</label>
+  <label class="check"><input type="checkbox" name="is_public" value="1"<?= $values['is_public'] ? ' checked' : '' ?>> Mostrar en mi página pública y en el blogroll</label>
 <?php if ($error): ?>
   <p class="error" role="alert"><?= e($error) ?></p>
 <?php endif ?>
