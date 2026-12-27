@@ -1,4 +1,4 @@
-<?php $ai = suggestions_enabled() ? (config('ai')['provider'] ?: 'nuestro proveedor') : null ?>
+<?php $ai = ai_enabled() ? (config('ai')['provider'] ?: 'nuestro proveedor') : null ?>
 <article class="medium sections prose">
   <h1>Privacidad y cookies</h1>
   <p class="note">Última actualización: <?= e($legal['updated']) ?></p>
@@ -30,7 +30,7 @@
   <section>
     <h2>Para qué los usamos</h2>
     <p>
-      Para ofrecerte el servicio: identificarte, guardar tus enlaces y mostrarlos<?= $ai ? ', y sugerirte etiquetas' : '' ?>.
+      Para ofrecerte el servicio: identificarte, guardar tus enlaces y mostrarlos y sugerirte etiquetas.
       La base legal es la prestación del servicio que has pedido al crear tu cuenta (art. 6.1.b del RGPD).
     </p>
     <p>No vendemos tus datos, no los usamos para publicidad y no tomamos decisiones automatizadas que te afecten.</p>
@@ -43,7 +43,7 @@
       nombre público y tu nombre para mostrar, en tu página <code>/u/tu-nombre</code>. También aparecen, con tu
       nombre público, en el <a href="<?= e(url('/blogroll')) ?>">blogroll</a>, que reúne los enlaces públicos de todas
       las personas. Ambas páginas las puede visitar cualquiera y las pueden encontrar los buscadores. Además, cualquiera puede ver quiénes guardan
-      en público una misma dirección, con las etiquetas y la nota que le puso cada persona. Puedes volver a hacer privado un enlace en cualquier momento.
+      en público una misma dirección, con las etiquetas y la nota que le puso cada persona, y esas etiquetas se sugieren a quien guarde la misma dirección. Puedes volver a hacer privado un enlace en cualquier momento.
     </p>
   </section>
 
@@ -53,7 +53,7 @@
       <li><strong><?= e($legal['hosting'] ?: 'Nuestro proveedor de alojamiento') ?></strong> aloja el sitio y la base de datos donde se guardan tu cuenta y tus enlaces.</li>
       <li><strong>Google</strong> comprueba tu identidad cuando entras. Durante ese paso estás en una página de Google, que aplica su propia <a href="https://policies.google.com/privacy" rel="noreferrer">política de privacidad</a>.</li>
 <?php if ($ai): ?>
-      <li><strong>Sugerencias de etiquetas.</strong> Cuando editas un enlace, su dirección, su título, su nota y las etiquetas que ya usas se envían a un modelo de inteligencia artificial de <?= e($ai) ?> para proponerte etiquetas. No se envía tu correo ni tu nombre.</li>
+      <li><strong>Sugerencias de etiquetas.</strong> Primero las buscamos entre los enlaces guardados en Blogroll. Si al editar un enlace no encontramos ninguna nueva, su dirección, su título, su nota y las etiquetas que ya usas se envían a un modelo de inteligencia artificial de <?= e($ai) ?> para proponerte etiquetas. No se envía tu correo ni tu nombre.</li>
 <?php endif ?>
     </ul>
     <p>Las tipografías se sirven desde este mismo sitio, sin llamadas a otros servicios.</p>

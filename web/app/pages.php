@@ -165,17 +165,22 @@ function links_page(): void
     ]);
 }
 
-/** Etiquetas sugeridas para un enlace, en JSON; la pide el formulario de edición. */
+/** Etiquetas sugeridas, en JSON; las piden los formularios de guardar y editar. */
 function suggest_action(): void
 {
     $user = current_user();
     header('Content-Type: application/json; charset=utf-8');
-    if (!$user || !hash_equals(csrf_token(), post('csrf')) || !suggestions_enabled()) {
+    if (!$user || !hash_equals(csrf_token(), post('csrf'))) {
         http_response_code(403);
         echo '{"tags":[],"error":"No se pudieron sugerir etiquetas ahora."}';
         return;
     }
-    echo json_encode(suggestions_for($user['id'], (int) post('id')), JSON_UNESCAPED_UNICODE);
+    $form = [
+        'url' => mb_substr(post('url'), 0, 2048, 'UTF-8'),
+        'title' => mb_substr(post('title'), 0, 300, 'UTF-8'),
+        'description' => mb_substr(post('description'), 0, 2000, 'UTF-8'),
+    ];
+    echo json_encode(suggestions_for($user['id'], (int) post('id'), $form, post('ai') === '1'), JSON_UNESCAPED_UNICODE);
 }
 
 function savers_page(): void

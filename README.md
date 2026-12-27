@@ -36,10 +36,15 @@ Cada persona descarga su copia en la versión antigua (Ajustes → «Descargar m
 la sube en Ajustes → «Importar enlaces». Se conservan etiquetas, fechas y qué es público. El nombre
 público se vuelve a elegir en Ajustes.
 
-## Etiquetas sugeridas por IA (opcional)
+## Etiquetas sugeridas
 
-Rellena `ai.api_key` en la configuración. Sin clave, la función no aparece ni se menciona en la página de
-privacidad.
+Al guardar o editar un enlace se proponen las etiquetas que otras personas ponen en público a esa dirección, las
+que sueles usar con ese sitio y las tuyas que aparecen en el título, la descripción o la dirección. No sale nada
+del servidor.
+
+**IA (opcional).** Con `ai.api_key` en la configuración, al editar un enlace sin ninguna etiqueta nueva que
+proponer se consulta a la IA. Se le envían la dirección, el título, la nota y tus etiquetas recientes, también si
+el enlace es privado. La página de privacidad lo explica solo si está activada.
 
 ## Estructura
 

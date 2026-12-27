@@ -28,6 +28,11 @@ same(['españa', 'valencia'], tags_after_choosing('path', ['españa', 'valencia'
 same(['valencia'], tags_after_choosing('single', ['españa'], 'valencia'), 'sustituye en modo de una');
 same(['valencia'], active_tags('single', ['españa', 'valencia']), 'solo la última en modo de una');
 
+same(['valencia', 'museo', 'recetas', 'bases-de-datos', 'diseño', '2024'],
+    tags_in_text(['valencia', 'museo', 'recetas', 'bases-de-datos', 'diseño', '2024', 'gratis', 'arte', 'c', 'c++'],
+        "Museos de VALENCIA 2024: una receta de diseno\nBases de datos y artesanía c"), 'etiquetas en el texto');
+same(['php'], tags_in_text(['php', 'script'], 'Curso de PHP, javascript'), 'solo palabras enteras');
+
 // Direcciones
 same('https://ejemplo.com/a', normalize_url('ejemplo.com/a'), 'añade https');
 same('http://ejemplo.com', normalize_url('http://ejemplo.com'), 'respeta http');

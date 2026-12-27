@@ -71,7 +71,6 @@ $filtered = $q !== '' || $path;
             'submit' => 'Guardar cambios',
             'hidden' => ['action' => 'update', 'id' => $b['id']],
             'cancel' => url('/links', $here) . '#b-' . $b['id'],
-            'suggestFor' => suggestions_enabled() ? $b['id'] : null,
         ]) ?>
 <?php else: ?>
         <?= view('bookmark-body', ['b' => $b, 'tagUrl' => $chooseUrl, 'extra' => view('link-actions', [

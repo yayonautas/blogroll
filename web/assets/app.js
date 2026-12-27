@@ -43,7 +43,7 @@ window.addEventListener("pageshow", () => {
   for (const form of document.querySelectorAll("form[data-sent]")) delete form.dataset.sent;
 });
 
-// Etiquetas sugeridas al editar un enlace.
+// Etiquetas sugeridas al guardar y al editar un enlace.
 function tagsIn(value) {
   return value
     .split(/[\s,]+/)
@@ -51,34 +51,18 @@ function tagsIn(value) {
     .filter(Boolean);
 }
 
-async function loadSuggestions(form) {
+function setUpSuggestions(form) {
   const box = form.querySelector(".suggestions");
-  const field = form.elements.tags;
-  const say = (text) => {
-    box.textContent = text;
-  };
-  say("Buscando etiquetas sugeridas…");
-
-  let result;
-  try {
-    const response = await fetch(form.dataset.suggest, {
-      method: "POST",
-      body: new URLSearchParams({ csrf: form.elements.csrf.value, id: form.elements.id.value }),
-    });
-    result = await response.json();
-  } catch {
-    result = { tags: [], error: "No se pudieron sugerir etiquetas ahora." };
-  }
+  const { csrf, url, title, description, tags: field, id } = form.elements;
+  let result = { tags: [], error: null };
+  let latest = 0;
 
   const draw = () => {
-    if (result.error) return say(result.error);
+    box.textContent = result.error ?? "";
+    if (result.error) return;
     const current = tagsIn(field.value);
     const pending = result.tags.filter((tag) => !current.includes(tag));
-    say("");
-    if (pending.length === 0) {
-      if (result.tags.length > 0) say("Ya has añadido todas las etiquetas sugeridas.");
-      return;
-    }
+    if (pending.length === 0) return;
     box.append("Sugeridas:");
     for (const tag of pending) {
       const button = document.createElement("button");
@@ -88,11 +72,42 @@ async function loadSuggestions(form) {
       button.addEventListener("click", () => {
         field.value = `${field.value.trim()} ${tag}`.trim();
         draw();
+        field.focus();
       });
       box.append(button);
     }
   };
+
+  // La IA, si está configurada, solo se consulta al abrir la edición, no con cada cambio.
+  const load = async (ai) => {
+    if (!url.value.trim() && !title.value.trim()) return;
+    const turn = ++latest;
+    const slow = setTimeout(() => (box.textContent = "Buscando etiquetas sugeridas…"), 400);
+    let answer;
+    try {
+      const response = await fetch(form.dataset.suggest, {
+        method: "POST",
+        body: new URLSearchParams({
+          csrf: csrf.value,
+          id: id?.value ?? "",
+          url: url.value,
+          title: title.value,
+          description: description.value,
+          ai: ai ? "1" : "",
+        }),
+      });
+      answer = await response.json();
+    } catch {
+      answer = { tags: [], error: "No se pudieron sugerir etiquetas ahora." };
+    }
+    clearTimeout(slow);
+    if (turn !== latest) return; // Ya hay una petición más reciente.
+    result = answer;
+    draw();
+  };
+
   field.addEventListener("input", draw);
-  draw();
+  for (const input of [url, title, description]) input.addEventListener("change", () => load(false));
+  load(true);
 }
-for (const form of document.querySelectorAll("form[data-suggest]")) loadSuggestions(form);
+for (const form of document.querySelectorAll("form[data-suggest]")) setUpSuggestions(form);

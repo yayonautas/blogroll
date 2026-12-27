@@ -1,5 +1,5 @@
-<?php // $id (prefijo), $values, $error, $submit, $hidden (campos ocultos), $cancel (dirección o null), $suggestFor (id o null) ?>
-<form method="post" class="stack"<?= $suggestFor ? ' data-suggest="' . e(url('/links/suggest')) . '"' : '' ?>>
+<?php // $id (prefijo), $values, $error, $submit, $hidden (campos ocultos) y $cancel (dirección o null) ?>
+<form method="post" class="stack" data-suggest="<?= e(url('/links/suggest')) ?>">
   <?= csrf_field() ?>
 <?php foreach ($hidden as $name => $value): ?>
   <input type="hidden" name="<?= e($name) ?>" value="<?= e($value) ?>">
@@ -21,9 +21,7 @@
     <label for="<?= e($id) ?>-tags">Etiquetas</label>
     <input id="<?= e($id) ?>-tags" name="tags" class="mono" placeholder="diseño lectura herramientas" value="<?= e($values['tags']) ?>">
     <p class="hint">Sepáralas con espacios o comas.</p>
-<?php if ($suggestFor): ?>
     <div class="suggestions hint" aria-live="polite"></div>
-<?php endif ?>
   </div>
   <label class="check"><input type="checkbox" name="is_public" value="1"<?= $values['is_public'] ? ' checked' : '' ?>> Mostrar en mi página pública y en el blogroll</label>
 <?php if ($error): ?>

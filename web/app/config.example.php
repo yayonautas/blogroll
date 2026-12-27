@@ -21,7 +21,7 @@ return [
         'client_secret' => '',
     ],
 
-    // Etiquetas sugeridas por IA. Opcional: sin api_key, la función no aparece.
+    // Extra opcional: pedir etiquetas a una IA cuando no haya ninguna que sugerir. Sin api_key no se usa.
     // Sirve cualquier servicio compatible con la API «Responses» de OpenAI.
     'ai' => [
         'api_key' => '',

@@ -159,6 +159,33 @@ function clean_suggested_tags(array $raw): array
     return array_slice(parse_tags(implode(' ', $words)), 0, MAX_SUGGESTED_TAGS);
 }
 
+/** Minúsculas y sin acentos, para comparar textos. */
+function fold_text(string $text): string
+{
+    return strtr(mb_strtolower($text, 'UTF-8'), [
+        'á' => 'a', 'à' => 'a', 'é' => 'e', 'è' => 'e', 'í' => 'i', 'ï' => 'i', 'ó' => 'o', 'ò' => 'o',
+        'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', 'ç' => 'c',
+    ]);
+}
+
+/** De una lista de etiquetas, las que aparecen en un texto como palabra, en singular o en plural. */
+function tags_in_text(array $tags, string $text): array
+{
+    $text = fold_text($text);
+    return array_values(array_filter($tags, static function ($tag) use ($text) {
+        $word = fold_text($tag);
+        if (mb_strlen($word, 'UTF-8') < 2) {
+            return false;
+        }
+        if (mb_strlen($word, 'UTF-8') > 4 && substr($word, -1) === 's') {
+            $word = substr($word, 0, -1);
+        }
+        // «bases-de-datos» también coincide con «bases de datos».
+        $pattern = implode('[\s_-]+', array_map(static fn($part) => preg_quote($part, '/'), preg_split('/[-_]+/', $word)));
+        return preg_match("/(?<![\p{L}\p{N}])$pattern(?:s|es)?(?![\p{L}\p{N}])/u", $text) === 1;
+    }));
+}
+
 /** Lee el camino de etiquetas de la dirección ("viajes,valencia"), en orden y sin repetir. */
 function parse_tag_path(string $value): array
 {

@@ -349,6 +349,38 @@ function save_suggestions(int $userId, int $id, array $tags): void
     );
 }
 
+/** Etiquetas que otras personas ponen en público a esa dirección, de más a menos repetidas. */
+function tags_others_use(int $userId, string $url): array
+{
+    return run(
+        'SELECT t.tag FROM {bookmarks} b JOIN {bookmark_tags} t ON t.bookmark_id = b.id
+         WHERE b.url_hash = ? AND b.is_public = 1 AND b.user_id <> ?
+         GROUP BY t.tag ORDER BY COUNT(DISTINCT b.user_id) DESC, t.tag LIMIT ' . MAX_SUGGESTED_TAGS,
+        [url_hash($url), $userId]
+    )->fetchAll(PDO::FETCH_COLUMN);
+}
+
+/** Etiquetas que la persona suele poner a ese sitio: en dos enlaces o más y en al menos uno de cada cuatro. */
+function my_tags_for_site(int $userId, string $url): array
+{
+    $host = host_of($url);
+    $rows = run(
+        'SELECT id, url FROM {bookmarks} WHERE user_id = ? AND url COLLATE utf8mb4_unicode_ci LIKE ?
+         ORDER BY created_at DESC, id DESC LIMIT 500',
+        [$userId, '%://%' . addcslashes($host, '%_\\') . '%']
+    )->fetchAll();
+    $rows = with_tags(array_values(array_filter($rows, static fn($row) => host_of($row['url']) === $host)));
+    $counts = [];
+    foreach ($rows as $row) {
+        foreach ($row['tags'] as $tag) {
+            $counts[$tag] = ($counts[$tag] ?? 0) + 1;
+        }
+    }
+    arsort($counts);
+    $usual = array_filter($counts, static fn($n) => $n >= 2 && $n * 4 >= count($rows));
+    return array_map('strval', array_keys($usual));
+}
+
 /** Etiquetas de sus últimos enlaces, para que la IA las reutilice. */
 function recent_tags(int $userId): array
 {

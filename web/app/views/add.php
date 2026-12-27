@@ -3,7 +3,7 @@
   <div class="gap" id="add-form">
     <?= view('bookmark-form', [
         'id' => 'add', 'values' => $values, 'error' => $error, 'submit' => 'Guardar',
-        'hidden' => ['popup' => post('popup')], 'cancel' => null, 'suggestFor' => null,
+        'hidden' => ['popup' => post('popup')], 'cancel' => null,
     ]) ?>
   </div>
 </div>
