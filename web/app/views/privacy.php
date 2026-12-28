@@ -40,9 +40,10 @@
     <h2>Qué es público</h2>
     <p>
       Tus enlaces son privados salvo que los marques como públicos. Los enlaces públicos se ven, junto con tu
-      nombre público y tu nombre para mostrar, en tu página <code>/u/tu-nombre</code>. También aparecen, con tu
+      nombre público y tu nombre para mostrar, en tu página <code>/u/tu-nombre</code>, y cada una de sus etiquetas tiene
+      la suya, <code>/u/tu-nombre/etiqueta</code>. También aparecen, con tu
       nombre público, en el <a href="<?= e(url('/blogroll')) ?>">blogroll</a>, que reúne los enlaces públicos de todas
-      las personas. Ambas páginas las puede visitar cualquiera y las pueden encontrar los buscadores. Además, cualquiera puede ver quiénes guardan
+      las personas. Todas estas páginas las puede visitar cualquiera y las pueden encontrar los buscadores. Además, cualquiera puede ver quiénes guardan
       en público una misma dirección, con las etiquetas y la nota que le puso cada persona, y esas etiquetas se sugieren a quien guarde la misma dirección. Puedes volver a hacer privado un enlace en cualquier momento.
     </p>
   </section>

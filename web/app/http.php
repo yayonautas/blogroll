@@ -25,6 +25,16 @@ function url(string $path, array $query = []): string
     return base_path() . $path . ($query ? '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) : '');
 }
 
+/** Página pública de una etiqueta de una persona: /u/ana/viajes. */
+function profile_tag_url(string $username, string $tag): string
+{
+    // Muchos servidores rechazan estos signos en el camino, aunque vayan codificados.
+    if (preg_match('~[/\\\\?%]|^\.~', $tag)) {
+        return url("/u/$username", ['tag' => $tag]);
+    }
+    return url("/u/$username/" . rawurlencode($tag));
+}
+
 function asset(string $file): string
 {
     return url("/assets/$file", ['v' => (string) filemtime(dirname(__DIR__) . "/assets/$file")]);
@@ -45,9 +55,9 @@ function is_post(): bool
     return $_SERVER['REQUEST_METHOD'] === 'POST';
 }
 
-function redirect(string $location): void
+function redirect(string $location, int $status = 303): void
 {
-    header('Location: ' . $location, true, 303);
+    header('Location: ' . $location, true, $status);
     exit;
 }
 

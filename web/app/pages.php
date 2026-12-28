@@ -305,23 +305,37 @@ function export_action(): void
     );
 }
 
-function profile_page(string $username): void
+function profile_page(string $name, string $pathTag): void
 {
-    $username = mb_strtolower($username, 'UTF-8');
+    $username = mb_strtolower($name, 'UTF-8');
     $owner = preg_match(USERNAME_PATTERN, $username) ? find_public_user($username) : null;
     if (!$owner) {
         page('profile-missing', ['username' => $username], ['title' => 'Blogroll', 'noindex' => true], 404);
     }
-    $tag = mb_substr(query('tag'), 0, MAX_TAG_LENGTH, 'UTF-8');
-    $name = $owner['display_name'] ?? '@' . $owner['username'];
-    page('profile', ['owner' => $owner, 'tag' => $tag, 'bookmarks' => public_bookmarks((int) $owner['id'], $tag)], [
-        'title' => "Enlaces de $name — Blogroll",
-        'description' => "Los enlaces públicos que $name guarda y comparte en Blogroll.",
-        'type' => 'profile',
-    ]);
+    $given = $pathTag !== '' ? $pathTag : query('tag');
+    $tag = mb_substr(mb_strtolower($given, 'UTF-8'), 0, MAX_TAG_LENGTH, 'UTF-8');
+    // Una sola dirección por página: las antiguas (?tag=) y las que llevan mayúsculas van a la buena.
+    if ($tag !== '') {
+        $address = profile_tag_url($owner['username'], $tag);
+        if ($name !== $owner['username'] || $given !== $tag || ($pathTag === '') !== (strpos($address, '?') !== false)) {
+            redirect($address, 301);
+        }
+    }
+
+    $bookmarks = public_bookmarks((int) $owner['id'], $tag);
+    $by = $owner['display_name'] ?? '@' . $owner['username'];
+    // Una etiqueta que solo está en enlaces privados responde igual que una que no existe.
+    $missing = $tag !== '' && !$bookmarks;
+    page('profile', ['owner' => $owner, 'tag' => $tag, 'bookmarks' => $bookmarks], [
+        'title' => $tag === '' ? "Enlaces de $by — Blogroll" : "#$tag, enlaces de $by — Blogroll",
+        'description' => $tag === ''
+            ? "Los enlaces públicos que $by guarda y comparte en Blogroll."
+            : "Los enlaces públicos sobre $tag que $by guarda y comparte en Blogroll.",
+        'type' => $tag === '' ? 'profile' : 'website',
+        'noindex' => $missing,
+    ], $missing ? 404 : 200);
 }
 
-/** Los enlaces públicos de todo el mundo. */
 function blogroll_page(): void
 {
     $tag = mb_substr(query('tag'), 0, MAX_TAG_LENGTH, 'UTF-8');

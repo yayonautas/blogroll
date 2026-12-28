@@ -62,8 +62,8 @@ $method = $_SERVER['REQUEST_METHOD'] === 'HEAD' ? 'GET' : $_SERVER['REQUEST_METH
 try {
     if (isset($routes["$method $path"])) {
         $routes["$method $path"]();
-    } elseif ($method === 'GET' && preg_match('~^/u/([^/]+)$~D', $path, $match)) {
-        profile_page($match[1]);
+    } elseif ($method === 'GET' && preg_match('~^/u/([^/]+)(?:/([^/]+))?$~D', $path, $match)) {
+        profile_page($match[1], $match[2] ?? '');
     } else {
         not_found();
     }

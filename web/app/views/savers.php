@@ -24,7 +24,7 @@
       <p class="item-note"><?= e($s['description']) ?></p>
 <?php endif ?>
       <div class="item-meta">
-        <?= view('tags', ['tags' => $s['tags'], 'tagUrl' => static fn($t) => url('/u/' . $s['username'], ['tag' => $t])]) ?>
+        <?= view('tags', ['tags' => $s['tags'], 'tagUrl' => static fn($t) => profile_tag_url($s['username'], $t)]) ?>
         <time datetime="<?= e(iso_date($s['created_at'])) ?>"><?= e(short_date($s['created_at'], config('timezone'))) ?></time>
       </div>
     </li>
