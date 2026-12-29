@@ -462,6 +462,17 @@ function everyones_bookmarks(string $q, string $tag, int $limit, int $offset): a
     return $result;
 }
 
+/** Una dirección pública al azar. Todas tienen la misma probabilidad, las guarde una persona o muchas. */
+function random_public_url(): ?string
+{
+    $hash = run('SELECT url_hash FROM {bookmarks} WHERE is_public = 1 GROUP BY url_hash ORDER BY RAND() LIMIT 1')->fetchColumn();
+    $url = run(
+        'SELECT url FROM {bookmarks} WHERE url_hash = ? AND is_public = 1 ORDER BY created_at, id LIMIT 1',
+        [(string) $hash]
+    )->fetchColumn();
+    return $url === false ? null : $url;
+}
+
 /** Todas las etiquetas públicas y en cuántas direcciones distintas aparece cada una. */
 function everyones_tag_counts(): array
 {

@@ -355,6 +355,18 @@ function blogroll_page(): void
     ]);
 }
 
+/** Salta a un enlace público al azar. */
+function random_action(): void
+{
+    header('X-Robots-Tag: noindex');
+    $url = random_public_url();
+    if ($url === null) {
+        redirect(url('/blogroll'));
+    }
+    // Una cabecera solo admite ASCII: lo demás (ñ, acentos) va codificado.
+    redirect(preg_replace_callback('/[^\x21-\x7E]/', static fn($m) => rawurlencode($m[0]), $url));
+}
+
 function bookmarklet_page(): void
 {
     $target = json_encode(config('base_url') . '/add', JSON_UNESCAPED_SLASHES);

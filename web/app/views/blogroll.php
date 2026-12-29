@@ -9,6 +9,9 @@
 <?php endif ?>
       <input name="q" value="<?= e($q) ?>" placeholder="Buscar en el blogroll" aria-label="Buscar en el blogroll">
       <button class="button outline">Buscar</button>
+<?php if ($bookmarks || $q !== '' || $tag !== '' || $number > 1): ?>
+      <a class="button outline" href="<?= e(url('/random')) ?>" target="_blank" rel="noopener noreferrer nofollow" title="Abrir un enlace público al azar en una pestaña nueva">Random</a>
+<?php endif ?>
     </form>
 <?php if ($q !== '' || $tag !== ''): ?>
     <p class="note">
